@@ -215,6 +215,16 @@
         "when": "viewItem =~ /run/ && viewItem =~ /cancelable/"
       },
       {
+        "command": "github-actions.workflow.run.delete",
+        "category": "GitHub Actions",
+        "title": "Delete workflow run",
+        "when": "viewItem =~ /run/ && viewItem =~ /rerunnable/",
+        "icon": {
+          "dark": "resources/icons/dark/remove.svg",
+          "light": "resources/icons/light/remove.svg"
+        }
+      },
+      {
         "command": "github-actions.settings.secrets.manage",
         "category": "GitHub Actions",
         "title": "Add new secret",
@@ -432,6 +442,15 @@
           "when": "viewItem =~ /run/ && viewItem =~ /rerunnable/"
         },
         {
+          "command": "github-actions.workflow.run.delete",
+          "when": "viewItem =~ /run/ && viewItem =~ /rerunnable/",
+          "group": "inline@2"
+        },
+        {
+          "command": "github-actions.workflow.run.delete",
+          "when": "viewItem =~ /run/ && viewItem =~ /rerunnable/"
+        },
+        {
           "command": "github-actions.settings.secret.add",
           "group": "inline",
           "when": "viewItem == 'secrets' || viewItem == 'environment-secrets'"
@@ -508,6 +527,10 @@
         },
         {
           "command": "github-actions.workflow.run.cancel",
+          "when": "false"
+        },
+        {
+          "command": "github-actions.workflow.run.delete",
           "when": "false"
         },
         {
