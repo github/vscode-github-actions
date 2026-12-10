@@ -44,16 +44,6 @@ async function getGitExtension(): Promise<API | undefined> {
   }
 }
 
-export async function getGitHead(): Promise<string | undefined> {
-  const git = await getGitExtension();
-  if (git && git.repositories.length > 0) {
-    const head = git.repositories[0].state.HEAD;
-    if (head && head.name && head.type === RefType.Head) {
-      return `refs/heads/${head.name}`;
-    }
-  }
-}
-
 export async function getGitHubUrls(): Promise<GitHubUrls[] | null> {
   const git = await getGitExtension();
   if (git && git.repositories.length > 0) {
