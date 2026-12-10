@@ -1,6 +1,6 @@
 import * as vscode from "vscode";
 
-import {getGitHead, getGitHubContextForWorkspaceUri, GitHubRepoContext} from "../git/repository";
+import {getCurrentBranch, getGitHubContextForWorkspaceUri, GitHubRepoContext} from "../git/repository";
 import {getWorkflowUri, parseWorkflowFile} from "../workflow/workflow";
 
 import {Workflow} from "../model";
@@ -57,9 +57,10 @@ export function registerTriggerWorkflowRun(context: vscode.ExtensionContext) {
           (!selectedEvent || selectedEvent === "workflow_dispatch") &&
           workflow.events.workflow_dispatch !== undefined
         ) {
+          const branch = getCurrentBranch(gitHubRepoContext.repositoryState);
           const ref = await vscode.window.showInputBox({
             prompt: "Enter ref to trigger workflow on",
-            value: (await getGitHead()) || gitHubRepoContext.defaultBranch
+            value: branch ? `refs/heads/${branch}` : gitHubRepoContext.defaultBranch
           });
 
           if (ref) {
