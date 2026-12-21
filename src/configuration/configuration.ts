@@ -87,8 +87,9 @@ export function useEnterprise(): boolean {
 export function getGitHubApiUri(): string {
   if (!useEnterprise()) return DEFAULT_GITHUB_API;
   const config = getConfiguration();
+  // User settings only: VS Code versions that don't register `uris` would let a workspace redirect the enterprise token.
   return getEnterpriseApiUri(
-    config.get<string[]>("github-enterprise.uris"),
+    config.inspect<string[]>("github-enterprise.uris")?.globalValue,
     config.get<string>("github-enterprise.uri")
   );
 }
