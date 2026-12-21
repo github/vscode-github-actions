@@ -119,7 +119,7 @@
         },
         "github-actions.use-enterprise": {
           "type": "boolean",
-          "markdownDescription": "If this is set to true, use the auth provider for the GitHub Enterprise URL configured in `github-enterprise.uri`",
+          "markdownDescription": "If this is set to true, use the auth provider for the GitHub Enterprise URL configured in `github-enterprise.uris` (or the older `github-enterprise.uri`)",
           "default": false,
           "scope": "window"
         }

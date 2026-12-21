@@ -1,9 +1,9 @@
 import * as vscode from "vscode";
 import {deactivateLanguageServer, initLanguageServer} from "../workflow/languageServer";
 import {resetGitHubContext} from "../git/repository";
+import {DEFAULT_GITHUB_API, getEnterpriseApiUri} from "./enterpriseUri";
 
 const settingsKey = "github-actions";
-const DEFAULT_GITHUB_API = "https://api.github.com";
 const reloadWindowAction = "Reload Window";
 const debuggerEnabledSettingsKey = getSettingsKey("debugger.enabled");
 
@@ -19,7 +19,9 @@ export function initConfiguration(context: vscode.ExtensionContext) {
       if (
         e.affectsConfiguration(getSettingsKey("use-enterprise")) ||
         (useEnterprise() &&
-          (e.affectsConfiguration("github-enterprise.uri") || e.affectsConfiguration(getSettingsKey("remote-name"))))
+          (e.affectsConfiguration("github-enterprise.uri") ||
+            e.affectsConfiguration("github-enterprise.uris") ||
+            e.affectsConfiguration(getSettingsKey("remote-name"))))
       ) {
         await updateLanguageServerApiUrl(context);
         resetGitHubContext();
@@ -84,16 +86,12 @@ export function useEnterprise(): boolean {
 
 export function getGitHubApiUri(): string {
   if (!useEnterprise()) return DEFAULT_GITHUB_API;
-  const base = getConfiguration().get<string>("github-enterprise.uri", DEFAULT_GITHUB_API).replace(/\/$/, "");
-  if (base === DEFAULT_GITHUB_API) {
-    return base;
-  }
-
-  if (base.endsWith(".ghe.com")) {
-    return base.replace(/^(https?):\/\//, "$1://api.");
-  } else {
-    return `${base}/api/v3`;
-  }
+  const config = getConfiguration();
+  // User settings only: VS Code versions that don't register `uris` would let a workspace redirect the enterprise token.
+  return getEnterpriseApiUri(
+    config.inspect<string[]>("github-enterprise.uris")?.globalValue,
+    config.get<string>("github-enterprise.uri")
+  );
 }
 
 async function updateLanguageServerApiUrl(context: vscode.ExtensionContext) {
