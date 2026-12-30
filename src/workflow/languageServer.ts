@@ -10,7 +10,7 @@ import {LanguageClient as NodeLanguageClient, ServerOptions, TransportKind} from
 import {userAgent} from "../api/api";
 import {getSession} from "../auth/auth";
 import {getGitHubContext} from "../git/repository";
-import {WorkflowSelector, ActionSelector} from "./documentSelector";
+import {WorkflowPathSelector, WorkflowSelector, ActionSelector} from "./documentSelector";
 import {getGitHubApiUri, useEnterprise} from "../configuration/configuration";
 
 let client: BaseLanguageClient;
@@ -42,8 +42,26 @@ export async function initLanguageServer(context: vscode.ExtensionContext) {
     }
   };
 
+  const documentSelector = [...WorkflowSelector, ActionSelector];
   const clientOptions: LanguageClientOptions = {
-    documentSelector: [WorkflowSelector, ActionSelector],
+    documentSelector,
+    middleware: {
+      didClose: (document, next) => {
+        // Changing language mode closes the old document. Clear diagnostics
+        // for files that were only selected through their language.
+        if (!vscode.languages.match([WorkflowPathSelector, ActionSelector], document)) {
+          client.diagnostics?.delete(document.uri);
+        }
+        return next(document);
+      },
+      handleDiagnostics: (uri, diagnostics, next) => {
+        // A pending validation can finish after the language has changed.
+        const document = vscode.workspace.textDocuments.find(doc => doc.uri.toString() === uri.toString());
+        if (document && vscode.languages.match(documentSelector, document)) {
+          next(uri, diagnostics);
+        }
+      }
+    },
     initializationOptions: initializationOptions,
     progressOnInitialization: true
   };
