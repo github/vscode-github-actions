@@ -55,6 +55,11 @@ export async function initLanguageServer(context: vscode.ExtensionContext) {
         return next(document);
       },
       handleDiagnostics: (uri, diagnostics, next) => {
+        // An empty publication clears stale diagnostics even after the document closes.
+        if (diagnostics.length === 0) {
+          return next(uri, diagnostics);
+        }
+
         // A pending validation can finish after the language has changed.
         const document = vscode.workspace.textDocuments.find(doc => doc.uri.toString() === uri.toString());
         if (document && vscode.languages.match(documentSelector, document)) {
