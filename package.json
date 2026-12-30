@@ -27,6 +27,7 @@
     "onView:settings",
     "onDebugResolve:github-actions-job",
     "onCommand:github-actions.debugger.connect",
+    "onLanguage:github-actions-workflow",
     "workspaceContains:**/.github/workflows/**",
     "workspaceContains:**/action.yml",
     "workspaceContains:**/action.yaml"

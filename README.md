@@ -41,6 +41,24 @@ Be more confident when authoring and modifying workflows. Find errors before com
 1. Open a GitHub repository.
 1. You will be able to utilize the syntax features in Workflow files, and you can find the GitHub Actions icon on the left navigation to manage your Workflows.
 
+### Editing workflows in other folders
+
+To enable workflow completions, hover documentation, and validation for local
+YAML files in additional folders, map their paths to the GitHub Actions Workflow
+language in your VS Code `settings.json`.
+
+```json
+{
+  "files.associations": {
+    "**/.gitea/workflows/*.{yml,yaml}": "github-actions-workflow",
+    "**/pipelines/**/*.{yml,yaml}": "github-actions-workflow"
+  }
+}
+```
+
+This only changes editor support. GitHub still discovers workflows in
+`.github/workflows`. In the example folders, `action.yml` and `action.yaml`
+still use the action schema.
 
 ## Supported Features
 
